@@ -27,3 +27,4 @@ Thumbs.db
 
 # Índice RAG regenerable; el corpus y las evaluaciones sí se versionan
 /rag/almacen/
+/rag/estado_local/

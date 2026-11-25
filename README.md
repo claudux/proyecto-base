@@ -31,6 +31,10 @@ autorizadas y su verificación automática siguen pendientes.
   Gemini, genera respuestas con citas y evalúa la recuperación.
 - Prepara dos datasets ficticios de la Unidad 2.6, con balance, validación local
   y dos pruebas negativas por caso, junto con sus decisiones de personalización.
+- Instrumenta el RAG con eventos JSON y trazas por consulta, filtra fragmentos
+  sospechosos antes del prompt y registra consumo sin copiar preguntas al log nuevo.
+- Versiona el prompt RAG, permite revisar cambios antes de activarlos y mantiene
+  una matriz de riesgos específica del asistente académico.
 
 El modelo predeterminado es `gemini-3.5-flash-lite`, según la
 [decisión de arquitectura](docs/decision-arquitectura.md). La variable
@@ -118,6 +122,7 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 | `evaluaciones/unidad_2_2/` | Respuestas, métricas y revisión manual de la Unidad 2.2. |
 | `docs/` | Arquitectura, diseño, verificaciones, límites y capturas de respaldo de cada etapa. |
 | `requirements.txt` | Dependencias del entorno Python. |
+| `pytest.ini` | Limita la recolección de pruebas a `tests/`; excluye el borrador local. |
 | `orquestacion_academica.py` y `ejemplo_langchain_academico.py` | Flujo académico LCEL de la Unidad 2.3 y demostración local o con Gemini. |
 | `datos_agente_academico.py`, `herramientas_academicas.py` y `agente_academico.py` | Catálogo ficticio, cuatro herramientas y agente de la Unidad 2.4. |
 | `modelo_agente_simulado.py` y `ejemplo_agente_academico.py` | Demostración del agente sin red o con Gemini, con traza de acciones. |
@@ -125,6 +130,9 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 | `evaluaciones/unidad_2_4/` | Trazas separadas de la ejecución con Gemini y la demostración simulada. |
 | `ejercicio_propuesto/` | Dataset y decisión del ejercicio didáctico de tickets de la Unidad 2.6. |
 | `dataset_tuning.py` y `decision_personalizacion.md` | Entregables de la Unidad 2.6 aplicados al clasificador académico. |
+| `ejemplo_observabilidad_2_7.py` y `matriz_riesgos_2_7.py` | Demostración local sin API y matriz ejecutable de la Unidad 2.7. |
+| `rag/observabilidad.py`, `rag/seguridad.py`, `rag/prompts_versionados.py` y `rag/supervision_prompts.py` | Trazas, filtro, registro de prompts y aprobación local persistente. |
+| `docs/unidad-2-7-observabilidad-riesgos.md` | Diseño, comandos, límites y criterios de verificación de la Unidad 2.7. |
 | `docs/pruebas_tunning.png` | Captura de la validación local del dataset del proyecto personal. |
 | `.env.example` | Plantilla de configuración sin credenciales reales. |
 
@@ -132,8 +140,8 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 
 Necesitas Git y Python; para las consultas reales también necesitas una clave de
 API de Gemini. El proyecto se verificó con Python 3.14.6. Las dependencias de
-`requirements.txt` incluyen `langchain-classic`, necesario para
-`AgentExecutor` y `create_tool_calling_agent` en esta etapa. En PowerShell:
+`requirements.txt` incluyen `langchain-classic` para el agente y LangGraph con
+su checkpointer SQLite para la aprobación de prompts. En PowerShell:
 
 1. Clona el repositorio y entra en su carpeta:
 
@@ -510,13 +518,17 @@ son locales; `indexar`, `consultar` y `evaluar` requieren `GEMINI_API_KEY` en
    ```powershell
    .\.venv\Scripts\python.exe -X utf8 -m rag.cli consultar "¿Cuánto cambió la aprobación entre 2024 y 2025?" --k 2
    .\.venv\Scripts\python.exe -X utf8 -m rag.cli consultar "¿Cuánto cambió la aprobación entre 2024 y 2025?" --k 3
-   Get-Content .\evaluaciones\unidad_2_5\registros_latencia_costo.jsonl -Tail 2 -Encoding UTF8 | ConvertFrom-Json | Select-Object pregunta,k,@{Name='tokens_entrada';Expression={$_.tokens_generacion.entrada}},@{Name='ms_total';Expression={$_.tiempos_ms.total}},usd_generacion_estimado
+   Get-Content .\rag\estado_local\resumen_consultas.jsonl -Tail 2 -Encoding UTF8 | ConvertFrom-Json | Select-Object trace_id,pregunta_len,k,@{Name='tokens_entrada';Expression={$_.tokens_generacion.entrada}},@{Name='ms_total';Expression={$_.tiempos_ms.total}},usd_generacion_estimado
    ```
 
-   **Esperado:** dos registros JSONL nuevos; `k=3` incorpora más contexto y
+   **Esperado:** dos registros JSONL locales nuevos; `k=3` incorpora más contexto y
    normalmente eleva los tokens de entrada. Los tiempos y el costo varían entre
-   ejecuciones. `usd_generacion_estimado` **no incluye embeddings**; ese costo
-   queda como `null` porque esta integración no proporciona su uso de tokens.
+   ejecuciones. Desde la Unidad 2.7, los registros nuevos se guardan en
+   `rag/estado_local/`, carpeta ignorada, con `trace_id` y `pregunta_len`, sin
+   copiar pregunta ni respuesta. Los registros históricos de la Unidad 2.5
+   contienen texto completo. `usd_generacion_estimado` **no incluye
+   embeddings**; ese costo queda como `null` porque esta integración no
+   proporciona su uso de tokens.
 
 En la comprobación manual del 10 de noviembre de 2026 se indexaron y recargaron
 10 chunks. Para las 22 preguntas, recall fue **1,000** con `k=1`, `k=2` y
@@ -595,6 +607,31 @@ dependencia directa `google-genai`, la guía de ejecución y la captura
 pares válidos y dos pruebas negativas detectadas por caso; la suite existente
 terminó con 48 pruebas aprobadas. Esta evidencia verifica la preparación de
 datos, no la calidad de un modelo afinado.
+
+### Unidad 2.7: observabilidad y matriz de riesgos
+
+El RAG registra eventos JSON por consulta con `trace_id`, tiempos, conteos de
+fragmentos, versión del prompt y consumo de generación. Un filtro examina el
+contexto recuperado antes de enviarlo al modelo. Si todos los fragmentos se
+descartan, la respuesta reconoce la falta de evidencia sin consumir generación.
+El ejemplo local permite comprobar dos consultas y sus trazas sin red ni clave:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 ejemplo_observabilidad_2_7.py
+.\.venv\Scripts\python.exe -X utf8 matriz_riesgos_2_7.py
+.\.venv\Scripts\python.exe -X utf8 -m rag.supervision_prompts versiones
+.\.venv\Scripts\python.exe -m pytest -q tests/test_unidad_2_7.py
+```
+
+La matriz ejecutable contiene seis riesgos concretos con puntaje, mitigación,
+sensibilidad al límite y supervisión para los riesgos altos y críticos. El
+prompt RAG conserva las versiones `v1` y `v2`; el punto de supervisión pausa una
+propuesta antes de cambiar la versión activa local y permite aprobar o rechazar.
+La guía [docs/unidad-2-7-observabilidad-riesgos.md](docs/unidad-2-7-observabilidad-riesgos.md)
+explica los comandos, los campos registrados, la revisión humana y los límites
+del filtro. La nueva traza evita copiar pregunta y respuesta completas al
+archivo de resumen; los registros históricos de la Unidad 2.5 sí las contienen
+y se deben revisar antes de compartirlos.
 
 ## Historial de versiones y avances
 
