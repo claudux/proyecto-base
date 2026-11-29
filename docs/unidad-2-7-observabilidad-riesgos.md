@@ -117,6 +117,6 @@ presenta como un control automático.
 Antes de usar datos reales, el responsable de datos debe revisar los registros
 históricos, los permisos de acceso y la retención. Antes de confiar en una
 respuesta externa, el revisor académico debe comprobar cada afirmación frente
-a la fuente. Después de modificar el corpus, el responsable del corpus debe
-reconstruir y validar el índice: la Unidad 2.5 detecta un índice desactualizado,
-pero no implementa reindexación incremental.
+a la fuente. La Unidad 2.5 rechazaba un índice desactualizado; la integración
+del Gate 2 añadió `rag.cli actualizar` para sincronizar cambios de documentos.
+Un cambio de modelo de embeddings o chunking sigue requiriendo reconstrucción.

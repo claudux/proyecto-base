@@ -1,5 +1,11 @@
 # Decisión de personalización — asistente académico ficticio
 
+Para el Gate 2, la entrada operativa es `AgenteAcademico`: consulta herramientas
+para cifras estructuradas y el RAG para documentos citables. El análisis de
+PEFT de este documento corresponde únicamente al clasificador de la Unidad 2.3;
+no se entrenó ni se integró un modelo personalizado al agente. Esta distinción
+evita presentar la preparación del dataset como una mejora medida del servicio.
+
 ## 1. El problema
 
 El flujo de la Unidad 2.3 clasifica cada pregunta en `indicador`, `definicion`

@@ -64,8 +64,9 @@ def test_agente_registra_seleccion_secuencia_y_sesiones_aisladas(carpeta_tempora
     assert len(agente.obtener_historial("sesion-2").messages) == 2
     registros = [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines()]
     assert len(registros) == 3
-    assert [accion["herramienta"] for accion in registros[2]["acciones"]] == consultas[2][1]
-    assert "puntos porcentuales" in registros[2]["respuesta_final"]
+    assert registros[2]["herramientas"] == consultas[2][1]
+    assert registros[2]["fuentes"] == ["FICHA-A"]
+    assert "respuesta_final" not in registros[2]
     agente.cerrar_sesion("sesion-0")
     assert "sesion-0" not in agente.historiales
 

@@ -32,7 +32,7 @@ RIESGOS = [
         "id": "R04", "riesgo": "El corpus cambia y el índice sigue entregando fragmentos antiguos",
         "probabilidad": 3, "impacto": 3,
         "fundamento": "El índice persistente requiere reconstrucción cuando cambia el corpus.",
-        "mitigacion": "Huella de corpus y rechazo de índice desactualizado (Unidad 2.5).",
+        "mitigacion": "Huella y rechazo de índice desactualizado (Unidad 2.5); actualización incremental (Gate 2).",
         "supervision": "Validar el índice y su manifiesto antes de habilitar consultas tras un cambio documental.",
         "responsable": "responsable del corpus",
     },

@@ -124,7 +124,7 @@ def cargar_indice() -> Chroma:
         raise FileNotFoundError("No hay índice completo. Ejecuta primero 'indexar'.")
     manifiesto = json.loads(ruta_manifiesto.read_text(encoding="utf-8"))
     if manifiesto["huella"] != huella(cargar_documentos()):
-        raise ValueError("El corpus o la configuración cambiaron: reconstruye el índice.")
+        raise ValueError("El corpus o la configuración cambiaron: ejecuta 'actualizar' o reconstruye el índice.")
     db = Chroma(
         collection_name=COLECCION,
         persist_directory=str(ALMACEN),
@@ -133,3 +133,46 @@ def cargar_indice() -> Chroma:
     if len(db.get(include=[])["ids"]) != manifiesto["chunks"]:
         raise RuntimeError("La cantidad de chunks no coincide con el manifiesto.")
     return db
+
+
+def actualizar_indice() -> dict:
+    """Sincroniza solo chunks nuevos, modificados o retirados del corpus local."""
+    ruta_manifiesto = ALMACEN / "manifiesto.json"
+    if not ruta_manifiesto.is_file():
+        raise FileNotFoundError("No hay índice previo. Ejecuta primero 'indexar'.")
+    anterior = json.loads(ruta_manifiesto.read_text(encoding="utf-8"))
+    if (anterior["modelo_embedding"], anterior["tamano_chunk"], anterior["solapamiento"]) != (
+        MODELO_EMBEDDING, TAMANO_CHUNK, SOLAPAMIENTO
+    ):
+        raise ValueError("Cambió el modelo o el chunking; reconstruye el índice completo.")
+    documentos = cargar_documentos()
+    chunks = preparar_chunks(documentos)
+    db = Chroma(collection_name=COLECCION, persist_directory=str(ALMACEN),
+                embedding_function=crear_embeddings())
+    almacenados = db.get(include=["documents"])
+    actuales = dict(zip(almacenados["ids"], almacenados["documents"]))
+    nuevos = {chunk.id: chunk for chunk in chunks}
+    retirados = sorted(actuales.keys() - nuevos.keys())
+    agregados = sorted(nuevos.keys() - actuales.keys())
+    modificados = sorted(identificador for identificador in actuales.keys() & nuevos.keys()
+                        if actuales[identificador] != nuevos[identificador].page_content)
+
+    if retirados:
+        db.delete(ids=retirados)
+    if agregados:
+        db.add_documents([nuevos[identificador] for identificador in agregados], ids=agregados)
+    if modificados:
+        db.update_documents(ids=modificados,
+                            documents=[nuevos[identificador] for identificador in modificados])
+    cantidad = len(db.get(include=[])["ids"])
+    if cantidad != len(chunks):
+        raise RuntimeError("La cantidad de chunks tras actualizar no coincide con el corpus.")
+    manifiesto = {
+        "huella": huella(documentos), "modelo_embedding": MODELO_EMBEDDING,
+        "tamano_chunk": TAMANO_CHUNK, "solapamiento": SOLAPAMIENTO,
+        "documentos": len(documentos), "chunks": cantidad,
+    }
+    ruta_manifiesto.write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"agregados": len(agregados), "modificados": len(modificados),
+            "retirados": len(retirados), "chunks": cantidad,
+            "huella_anterior": anterior["huella"], "huella_actual": manifiesto["huella"]}

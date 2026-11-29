@@ -25,8 +25,8 @@ autorizadas y su verificación automática siguen pendientes.
   un dato y evaluar si una afirmación está respaldada por el contexto.
 - Clasifica y enruta preguntas académicas mediante LangChain; cada ruta combina
   extracción, análisis, redacción y revisión, con manejo de fallos.
-- Permite que un agente elija entre cuatro herramientas académicas, conserve
-  memoria por sesión y registre las acciones que ejecutó antes de responder.
+- Permite que un agente elija entre cuatro herramientas del catálogo y una
+  consulta documental RAG, conserve memoria por sesión y registre las acciones.
 - Indexa un corpus ficticio en Chroma, recupera fragmentos con embeddings de
   Gemini, genera respuestas con citas y evalúa la recuperación.
 - Prepara dos datasets ficticios de la Unidad 2.6, con balance, validación local
@@ -35,6 +35,10 @@ autorizadas y su verificación automática siguen pendientes.
   sospechosos antes del prompt y registra consumo sin copiar preguntas al log nuevo.
 - Versiona el prompt RAG, permite revisar cambios antes de activarlos y mantiene
   una matriz de riesgos específica del asistente académico.
+
+Para el Gate 2, la entrada principal es el agente académico. Usa herramientas
+del catálogo para cifras y el RAG para preguntas documentales; los ejemplos
+anteriores se conservan como evidencia de cada unidad.
 
 El modelo predeterminado es `gemini-3.5-flash-lite`, según la
 [decisión de arquitectura](docs/decision-arquitectura.md). La variable
@@ -124,8 +128,9 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 | `requirements.txt` | Dependencias del entorno Python. |
 | `pytest.ini` | Limita la recolección de pruebas a `tests/`; excluye el borrador local. |
 | `orquestacion_academica.py` y `ejemplo_langchain_academico.py` | Flujo académico LCEL de la Unidad 2.3 y demostración local o con Gemini. |
-| `datos_agente_academico.py`, `herramientas_academicas.py` y `agente_academico.py` | Catálogo ficticio, cuatro herramientas y agente de la Unidad 2.4. |
+| `datos_agente_academico.py`, `herramientas_academicas.py` y `agente_academico.py` | Catálogo ficticio, herramientas y agente académico del Gate 2. |
 | `modelo_agente_simulado.py` y `ejemplo_agente_academico.py` | Demostración del agente sin red o con Gemini, con traza de acciones. |
+| [`ejemplo_gate2_gemini.py`](ejemplo_gate2_gemini.py) | En la raíz del proyecto; ejecuta dos preguntas reales para la captura del Gate 2: una con fuente y otra con abstención. |
 | `docs/agente-unidad-2-4.md` y `docs/limites-autonomia-agente.md` | Diseño, evidencia de la sesión 3 y límites de autonomía. |
 | `evaluaciones/unidad_2_4/` | Trazas separadas de la ejecución con Gemini y la demostración simulada. |
 | `ejercicio_propuesto/` | Dataset y decisión del ejercicio didáctico de tickets de la Unidad 2.6. |
@@ -133,6 +138,8 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 | `ejemplo_observabilidad_2_7.py` y `matriz_riesgos_2_7.py` | Demostración local sin API y matriz ejecutable de la Unidad 2.7. |
 | `rag/observabilidad.py`, `rag/seguridad.py`, `rag/prompts_versionados.py` y `rag/supervision_prompts.py` | Trazas, filtro, registro de prompts y aprobación local persistente. |
 | `docs/unidad-2-7-observabilidad-riesgos.md` | Diseño, comandos, límites y criterios de verificación de la Unidad 2.7. |
+| `docs/gate2-agente-academico.md` | Recorrido integrado, comandos y límites del Gate 2. |
+| [`docs/pruebas_agente.png`](docs/pruebas_agente.png) | Captura del primer ensayo con Gemini; muestra un caso de abstención clasificado incorrectamente que se corrigió después. |
 | `docs/pruebas_tunning.png` | Captura de la validación local del dataset del proyecto personal. |
 | `.env.example` | Plantilla de configuración sin credenciales reales. |
 
@@ -174,16 +181,22 @@ su checkpointer SQLite para la aprobación de prompts. En PowerShell:
 
 ## Ejecución
 
-Para ejecutar una consulta académica ficticia y mostrar su costo estimado:
+La entrada principal del Gate 2 es el agente. Una consulta del catálogo se puede
+probar sin clave; para consultar documentos, crea el índice y usa `--real`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.consumir_gemini
+.\.venv\Scripts\python.exe -X utf8 ejemplo_agente_academico.py --pregunta "¿Cuál fue la tasa de aprobación en 2025?"
+.\.venv\Scripts\python.exe -X utf8 -m rag.cli indexar
+.\.venv\Scripts\python.exe -X utf8 ejemplo_agente_academico.py --real --pregunta "¿Qué documento explica la tasa de aprobación?"
 ```
 
-Una ejecución correcta muestra la respuesta de Gemini, la latencia y el costo
-estimado. El ejemplo aporta explícitamente cifras y fuente ficticias; Gemini no
-consulta una base institucional. Si la consulta falla, el programa termina con
-código de salida distinto de cero y muestra el motivo.
+`indexar` se ejecuta solo una vez y requiere la clave de Gemini en `.env`; la
+consulta documental real también consume cuota. El primer comando usa un
+modelo simulado y el catálogo ficticio. La [guía del Gate 2](docs/gate2-agente-academico.md)
+explica el recorrido y los límites de la respuesta.
+
+El consumo directo del cliente, conservado como ejercicio del Gate 1, se ejecuta
+con `python -m src.consumir_gemini`. No usa el agente ni el índice documental.
 
 Para ejecutar el banco de prompts:
 
@@ -345,6 +358,10 @@ asistencia y retención para 2024 y 2025, con definiciones y fuentes identificad
 | `calcular_variacion` | Diferencia entre dos tasas, en puntos porcentuales. |
 | `consultar_fuente` | Identificación y alcance de una fuente ficticia. |
 
+El Gate 2 incorpora `consultar_documento` como quinta herramienta para usar el
+RAG desde la misma entrada del agente. La tabla conserva las cuatro
+herramientas originales de la Unidad 2.4.
+
 `agente_academico.py` construye el agente con `create_tool_calling_agent` y
 `AgentExecutor`, conserva el historial por `session_id`, limita el ciclo a seis
 iteraciones y registra las acciones de `intermediate_steps` en JSONL. El modelo
@@ -371,8 +388,10 @@ tres consultas con Gemini: la primera eligió `consultar_indicador`, la segunda
 .\.venv\Scripts\python.exe -X utf8 ejemplo_agente_academico.py
 ```
 
-Este comando no requiere clave ni red. Escribe su evidencia en
-[`trazas_simulado.jsonl`](evaluaciones/unidad_2_4/trazas_simulado.jsonl). Para
+Este comando no requiere clave ni red. Las trazas nuevas se guardan en
+`rag/estado_local/`; la
+[traza simulada histórica](evaluaciones/unidad_2_4/trazas_simulado.jsonl)
+corresponde a la Unidad 2.4. Para
 repetir las tres consultas con Gemini y consumir cuota de la API:
 
 ```powershell
@@ -396,13 +415,13 @@ se incluyen en el comando general de `pytest`. En la verificación de esta
 entrega pasaron **45 pruebas** sin llamadas a la API.
 
 El [documento de límites de autonomía](docs/limites-autonomia-agente.md)
-clasifica las cuatro herramientas como operaciones de solo lectura o cálculo,
+clasifica las herramientas del catálogo como operaciones de solo lectura o cálculo,
 define la revisión de trazas y un procedimiento ante respuestas inesperadas.
 Las herramientas actuales no realizan escrituras ni acciones institucionales.
 El historial se pierde al reiniciar el proceso. El agente de la Unidad 2.4 no
-invoca automáticamente el RAG de la Unidad 2.5 y no verifica respuestas contra
-fuentes autorizadas y no contabiliza costos mediante el cliente REST del
-Módulo 2. Estos límites están desarrollados en los dos documentos de esta etapa.
+invocaba automáticamente el RAG de la Unidad 2.5; el Gate 2 añade esa
+herramienta y exige una fuente observada en la respuesta factual. El corpus
+sigue siendo ficticio y esto no verifica cada afirmación de forma semántica.
 
 ### Unidad 2.5: recuperación documental con RAG
 
@@ -411,8 +430,7 @@ identificable. Usa `gemini-embedding-001` para indexarlos en Chroma y recuperar
 fragmentos por significado. El cliente Gemini genera la respuesta a partir de
 un contexto numerado; el programa comprueba que los números de cita existan.
 El [diseño de la Unidad 2.5](docs/rag-unidad-2-5.md) describe el índice, los
-IDs, las métricas y sus límites. Este RAG funciona como flujo independiente del
-agente de la Unidad 2.4.
+IDs, las métricas y sus límites. El Gate 2 lo conecta como herramienta del agente.
 
 | Actividad | Código y evidencia | Qué se comprueba |
 | --- | --- | --- |
@@ -639,6 +657,60 @@ y filtro en el RAG, el versionado y la supervisión de prompts, la matriz de
 riesgos, las pruebas y esta documentación. La verificación local terminó con
 54 pruebas aprobadas y `pip check` sin incompatibilidades; no se realizó una
 consulta real a Gemini para validar esta unidad.
+
+### Gate 2: agente académico integrado
+
+El agente es la entrada para preguntas académicas en lenguaje natural. Elige
+herramientas de cálculo y catálogo o consulta el RAG documental; devuelve una
+respuesta factual solo si incluye una fuente observada. El RAG filtra
+fragmentos sospechosos antes del prompt y relaciona su traza con la del agente.
+Una respuesta sin fuente se sustituye por una abstención. El catálogo y el
+corpus siguen siendo ficticios.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 ejemplo_agente_academico.py
+.\.venv\Scripts\python.exe -X utf8 -m rag.cli indexar
+.\.venv\Scripts\python.exe -X utf8 ejemplo_agente_academico.py --real --pregunta "¿Qué documento explica la tasa de aprobación?"
+```
+
+Las dos últimas líneas requieren `GEMINI_API_KEY` en `.env` y consumen cuota;
+`indexar` se usa solo si aún no existe el índice. Tras cambiar un documento del
+corpus se ejecuta `python -m rag.cli actualizar` para sincronizar los chunks
+afectados. Las trazas nuevas quedan en `rag/estado_local/`, carpeta ignorada.
+La guía [docs/gate2-agente-academico.md](docs/gate2-agente-academico.md)
+explica el recorrido, la evidencia reproducible y los límites de citación y
+consumo. Las pruebas de Gate recorren también Chroma, filtro, herramienta y
+respuesta del agente sin llamadas a la API.
+
+En la verificación del 25 de noviembre de 2026, una consulta real eligió
+`consultar_documento` y `consultar_fuente`, respondió con `FICHA-A` y una cita
+RAG válida, y dejó trazas relacionadas. La actualización del índice no encontró
+cambios en sus diez chunks. La suite completa terminó con 62 pruebas aprobadas.
+
+Para una captura breve del Gate 2 con Gemini, usa
+[`ejemplo_gate2_gemini.py`](ejemplo_gate2_gemini.py), ubicado en la **raíz del
+proyecto**. Ejecuta dos casos en una sola terminal: un dato disponible y una
+pregunta por el rector, ausente de las fuentes ficticias. El script comprueba
+fuente y abstención:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 ejemplo_gate2_gemini.py
+```
+
+Requiere `.env` con `GEMINI_API_KEY` y el índice ya creado; consume cuota. Los
+eventos JSON quedan en `rag/estado_local/` para que la salida de la terminal sea
+legible en la captura.
+
+![Primer ensayo del agente: el segundo caso dice que falta evidencia, pero aparece como respondida y el ensayo solicita revisión](docs/pruebas_agente.png)
+
+La captura registra el **primer ensayo** y el fallo que permitió detectar: el
+modelo citó documentos sobre los límites del corpus mientras se abstenía, y el
+agente lo marcó como `respondida`. El flujo ya clasifica esa negativa como
+`sin_evidencia` y elimina las fuentes como respaldo de una respuesta inexistente.
+Una nueva ejecución real de los mismos dos casos terminó con `Ensayo: correcto`.
+Para usar la imagen como evidencia final del Gate, hay que reemplazarla por una
+captura de esa ejecución corregida.
 
 ## Historial de versiones y avances
 

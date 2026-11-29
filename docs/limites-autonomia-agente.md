@@ -8,10 +8,11 @@
 | `consultar_definicion` | Bajo, solo lectura | Lee una definición ficticia; no altera registros. |
 | `calcular_variacion` | Bajo, cálculo local | Resta valores ficticios disponibles; no escribe ni envía acciones. |
 | `consultar_fuente` | Bajo, solo lectura | Devuelve el nombre y alcance de una fuente ficticia local. |
+| `consultar_documento` | Medio, lectura y API | Recupera documentos del índice y genera una respuesta con Gemini; consume cuota y puede recibir texto no confiable. |
 
 Ninguna herramienta puede modificar un expediente, aprobar una decisión, enviar
 un mensaje ni mover dinero. Por eso no existe un paso de aprobación humana dentro
-de las cuatro funciones actuales. Exigir aprobación para una operación que solo
+de las herramientas de consulta actuales. Exigir aprobación para una operación que solo
 lee o calcula daría una señal equivocada sobre el riesgo real. Si se incorpora
 una herramienta de escritura, se deberá clasificar su efecto y colocar la
 aprobación **antes** de ejecutarla, con denegación predeterminada y registro de la
@@ -28,17 +29,19 @@ por sí mismos que el texto final sea fiel a los datos.
 
 ## Revisión de trazas
 
-Revisar las tres trazas de la práctica antes de entregar. Durante el desarrollo,
-revisar semanalmente una muestra de interacciones y todas las consultas que
-informen datos ausentes, repitan herramientas consecutivamente o terminen por
-límite de iteraciones. En cada registro comparar entrada, nombres y argumentos
-de herramientas, observaciones, respuesta y fuente citada. Una llamada repetida
-puede ser legítima; se examinan también sus argumentos antes de tratarla como
-fallo.
+Revisar las tres trazas históricas de la práctica antes de entregar. Durante el
+desarrollo, revisar semanalmente una muestra de estados, fuentes y secuencias de
+herramientas; priorizar las abstenciones, errores y repeticiones. El registro
+nuevo evita copiar preguntas y observaciones. Para investigar un caso concreto,
+la revisión del contenido debe hacerse en un entorno con acceso controlado y
+conservación limitada, no mediante el log general.
 
 Las trazas de `evaluaciones/unidad_2_4/` contienen preguntas predeterminadas con
-datos ficticios. Si se procesan consultas personales, restringir el acceso y la
-retención de esos registros; no incorporarlos automáticamente a una entrega.
+datos ficticios. Desde el Gate 2, las trazas nuevas del agente van a
+`rag/estado_local/` y guardan nombres de herramientas, fuentes, tiempos y
+tokens disponibles, sin pregunta, argumentos ni respuesta. Si se procesan
+consultas personales, restringir también el acceso y la retención de estos
+metadatos; no incorporarlos automáticamente a una entrega.
 
 ## Respuesta ante un comportamiento inesperado
 

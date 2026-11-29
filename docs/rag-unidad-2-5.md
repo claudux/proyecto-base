@@ -31,9 +31,11 @@ y consumen cuota. `comparar` y las pruebas automatizadas no necesitan credencial
 - Se usa chunking recursivo de 500 caracteres con solapamiento de 50. Los diez
   textos actuales caben en un chunk cada uno, lo que hace inequívocos los IDs y
   permite comparar 150 frente a 500 caracteres antes de indexar.
-- El índice y el manifiesto están ignorados por Git. Si cambian corpus, modelo o
-  parámetros, hay que retirar el índice anterior y volver a indexar. La carga
-  detecta un corpus desactualizado y no crea silenciosamente un índice vacío.
+- El índice y el manifiesto están ignorados por Git. La carga detecta un corpus
+  desactualizado y no crea silenciosamente un índice vacío. La Unidad 2.5
+  requería reconstrucción; desde el Gate 2, `rag.cli actualizar` sincroniza
+  documentos agregados, modificados y retirados. Un cambio de modelo o de
+  parámetros de chunking requiere reconstrucción completa.
 - Precisión@k divide aciertos entre recuperados; recall@k divide aciertos entre
   relevantes. Para dos preguntas sin respuesta, recall es `null` y se excluye
   del promedio. Su precisión es cero porque no hay documentos relevantes, pero

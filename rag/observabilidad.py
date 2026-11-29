@@ -37,11 +37,13 @@ LOGGER = logging.getLogger("rag.observabilidad")
 ARCHIVO_EVENTOS = Path(__file__).resolve().parent / "estado_local" / "eventos_rag.jsonl"
 
 
-def configurar_logging(flujo=None) -> None:
-    """Emite JSON en stderr y en un archivo local; permite capturarlo en pruebas."""
-    handler = logging.StreamHandler(flujo if flujo is not None else sys.stderr)
-    handler.setFormatter(FormatoJSON())
-    handlers = [handler]
+def configurar_logging(flujo=None, *, mostrar_consola=True) -> None:
+    """Emite JSON en archivo local y, opcionalmente, en consola o un flujo de prueba."""
+    handlers = []
+    if flujo is not None or mostrar_consola:
+        handler = logging.StreamHandler(flujo if flujo is not None else sys.stderr)
+        handler.setFormatter(FormatoJSON())
+        handlers.append(handler)
     if flujo is None:
         ARCHIVO_EVENTOS.parent.mkdir(parents=True, exist_ok=True)
         archivo = logging.FileHandler(ARCHIVO_EVENTOS, encoding="utf-8")

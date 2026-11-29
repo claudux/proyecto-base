@@ -5,7 +5,7 @@ import json
 
 from .consulta import consultar
 from .evaluacion import evaluar
-from .indice import comparar_chunking, indexar
+from .indice import actualizar_indice, comparar_chunking, indexar
 
 
 def main() -> None:
@@ -13,6 +13,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="accion", required=True)
     sub.add_parser("comparar", help="Compara chunking localmente, sin API")
     sub.add_parser("indexar", help="Crea embeddings reales e índice persistente")
+    sub.add_parser("actualizar", help="Sincroniza cambios del corpus con el índice existente")
     consulta = sub.add_parser("consultar", help="Recupera y genera una respuesta con Gemini")
     consulta.add_argument("pregunta")
     consulta.add_argument("--k", type=int, default=2)
@@ -24,6 +25,8 @@ def main() -> None:
         resultado = comparar_chunking()
     elif args.accion == "indexar":
         resultado = indexar()
+    elif args.accion == "actualizar":
+        resultado = actualizar_indice()
     elif args.accion == "consultar":
         resultado = consultar(args.pregunta, args.k)
     else:

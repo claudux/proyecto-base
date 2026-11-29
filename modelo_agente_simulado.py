@@ -4,6 +4,7 @@ La selección en este modelo es programada. No constituye evidencia de que Gemin
 elegirá las mismas herramientas; esa verificación se hace con --real.
 """
 
+import json
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -26,7 +27,9 @@ class ModeloAgenteSimulado(BaseChatModel):
         pregunta_normalizada = str(pregunta).lower()
 
         if not observaciones:
-            if "qué significa" in pregunta_normalizada or "definición" in pregunta_normalizada:
+            if "documento" in pregunta_normalizada or "política" in pregunta_normalizada:
+                nombre, args = "consultar_documento", {"pregunta": pregunta}
+            elif "qué significa" in pregunta_normalizada or "definición" in pregunta_normalizada:
                 nombre, args = "consultar_definicion", {"indicador": "retención"}
             elif "cuánto aumentó" in pregunta_normalizada:
                 nombre, args = "calcular_variacion", {
@@ -58,6 +61,13 @@ class ModeloAgenteSimulado(BaseChatModel):
                 "name": "consultar_fuente", "args": {"fuente_id": "FICHA-A"}, "id": "paso-2"
             }])
         else:
-            respuesta = " ".join(str(m.content) for m in observaciones)
+            try:
+                dato = json.loads(str(observaciones[-1].content))
+            except (ValueError, TypeError):
+                respuesta = " ".join(str(m.content) for m in observaciones)
+            else:
+                respuesta = dato["respuesta"]
+                if dato["fuentes"]:
+                    respuesta += " Fuente: " + ", ".join(dato["fuentes"]) + " (ficticia)."
             mensaje = AIMessage(content=respuesta)
         return ChatResult(generations=[ChatGeneration(message=mensaje)])

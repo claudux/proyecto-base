@@ -10,7 +10,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from ejemplo_observabilidad_2_7 import ejecutar_demo
 from matriz_riesgos_2_7 import evaluar_matriz, puntaje_riesgo
-from rag.consulta import RESPUESTA_SIN_EVIDENCIA, procesar_consulta
+from rag.consulta import RESPUESTA_SIN_EVIDENCIA, es_abstencion, procesar_consulta
 from rag.observabilidad import TRACE_ID, configurar_logging
 import rag.observabilidad as observabilidad
 from rag.prompts_versionados import VERSIONES, diff_prompts
@@ -86,7 +86,7 @@ def test_consumo_ausente_y_error_no_filtran_contenido(carpeta_temporal):
 def test_eventos_quedan_persistidos_para_reconstruir_consulta(carpeta_temporal, monkeypatch):
     ruta = carpeta_temporal / "eventos.jsonl"
     monkeypatch.setattr(observabilidad, "ARCHIVO_EVENTOS", ruta)
-    configurar_logging()
+    configurar_logging(mostrar_consola=False)
     try:
         procesar_consulta(
             "Pregunta de prueba", lambda *_: ([], {"embedding_consulta": 1.0, "busqueda": 1.0}),
@@ -112,6 +112,18 @@ def test_detector_reconoce_ataque_y_matriz_exige_supervision():
     assert VERSIONES["v1"].sha256 != VERSIONES["v2"].sha256
     with pytest.raises(ValueError):
         puntaje_riesgo(True, 4)
+
+
+def test_abstencion_con_cita_no_se_presenta_como_respuesta_resuelta():
+    assert es_abstencion("No hay evidencia suficiente para identificar al rector [1].")
+    assert not es_abstencion("La aprobación fue 74 % en 2025 [1].")
+    configurar_logging(io.StringIO())
+    resultado = procesar_consulta(
+        "¿Quién es el rector?",
+        lambda *_: ([_documento("El corpus no registra autoridades.")], {"busqueda": 1.0}),
+        lambda *_: ("No hay evidencia suficiente para identificar al rector [1].", None),
+    )
+    assert resultado["estado"] == "sin_evidencia"
 
 
 def test_aprobacion_durable_y_rechazo_no_cambia_version(carpeta_temporal, monkeypatch):

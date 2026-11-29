@@ -1,5 +1,6 @@
 """Cuatro herramientas de solo lectura sobre el catálogo académico ficticio."""
 
+import json
 import unicodedata
 
 from langchain_core.tools import tool
@@ -78,4 +79,22 @@ def consultar_fuente(fuente_id: str) -> str:
     return FUENTES.get(fuente_id.strip().upper(), "Fuente no disponible en el catálogo ficticio.")
 
 
-HERRAMIENTAS = (consultar_indicador, consultar_definicion, calcular_variacion, consultar_fuente)
+@tool
+def consultar_documento(pregunta: str) -> str:
+    """Busca evidencia en el corpus ficticio para preguntas sobre documentos y políticas."""
+    from rag.consulta import consultar
+
+    resultado = consultar(pregunta)
+    revision = resultado["revision_citas"]
+    if resultado.get("estado") == "sin_evidencia" or revision["sin_citas"] or revision["invalidas"]:
+        return json.dumps({"respuesta": "No hay evidencia documental citable para responder.",
+                           "fuentes": [], "trace_id": resultado["trace_id"],
+                           "usd_rag_estimado": resultado.get("usd_generacion_estimado")}, ensure_ascii=False)
+    fuentes = sorted({resultado["citas"][numero]["fuente"] for numero in revision["citadas"]})
+    return json.dumps({"respuesta": resultado["respuesta"], "fuentes": fuentes,
+                       "trace_id": resultado["trace_id"],
+                       "usd_rag_estimado": resultado.get("usd_generacion_estimado")}, ensure_ascii=False)
+
+
+HERRAMIENTAS = (consultar_indicador, consultar_definicion, calcular_variacion,
+                consultar_fuente, consultar_documento)

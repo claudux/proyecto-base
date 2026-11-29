@@ -1,5 +1,9 @@
 # Agente académico con herramientas — Unidad 2.4
 
+Este documento conserva el alcance histórico de cuatro herramientas. El Gate 2
+añade `consultar_documento` y una entrada única; su ejecución vigente se
+describe en [gate2-agente-academico.md](gate2-agente-academico.md).
+
 ## Propósito y alcance
 
 El agente responde preguntas sobre indicadores académicos agregados mediante

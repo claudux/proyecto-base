@@ -17,6 +17,16 @@ from .seguridad import filtrar_documentos
 RESPUESTA_SIN_EVIDENCIA = "No hay información suficiente en el corpus ficticio para responder."
 
 
+def es_abstencion(respuesta: str) -> bool:
+    """Reconoce una negativa explícita aunque el modelo cite documentos de límites."""
+    texto = respuesta.casefold()
+    return any(frase in texto for frase in (
+        "no hay información suficiente", "no hay evidencia suficiente",
+        "no tengo información suficiente", "no se puede determinar",
+        "no puedo determinar", "no es posible identificar",
+    ))
+
+
 def recuperar(db, pregunta: str, k: int):
     if not pregunta.strip() or k < 1:
         raise ValueError("La pregunta no puede estar vacía y k debe ser positivo.")
@@ -81,7 +91,7 @@ def procesar_consulta(pregunta, recuperar_documentos, generar, *, k=2, archivo_r
                     version.texto,
                 )
                 tiempos["generacion"] = round((time.perf_counter() - inicio_generacion) * 1000, 2)
-                estado = "generada"
+                estado = "sin_evidencia" if es_abstencion(respuesta) else "generada"
             else:
                 respuesta = RESPUESTA_SIN_EVIDENCIA
                 tiempos["generacion"] = 0.0
