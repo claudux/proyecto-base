@@ -99,11 +99,10 @@ y pruebas de consistencia de prompts. Estos componentes se reutilizan ahora con
 ejemplos académicos ficticios. La prueba de formato no demuestra todavía la
 exactitud de una respuesta ni la trazabilidad de sus fuentes.
 
-En las siguientes etapas se prevé incorporar fuentes académicas autorizadas y
-validar las respuestas frente a esos datos y documentos.
-La solución final deberá reunir estas capacidades en un flujo utilizable y
-evaluar tanto su funcionamiento como la calidad de las respuestas. La base de
-consumo y validación construida en este Gate se conserva para esa evolución.
+La Unidad 3.1 acota el proyecto final a datos y documentos ficticios. La
+integración de fuentes académicas reales queda fuera de su MVP. El plan reúne
+los componentes ya construidos en un servicio utilizable y fija cómo evaluar
+su funcionamiento y la calidad de sus respuestas.
 
 ## Estructura del repositorio
 
@@ -139,6 +138,10 @@ consumo y validación construida en este Gate se conserva para esa evolución.
 | `rag/observabilidad.py`, `rag/seguridad.py`, `rag/prompts_versionados.py` y `rag/supervision_prompts.py` | Trazas, filtro, registro de prompts y aprobación local persistente. |
 | `docs/unidad-2-7-observabilidad-riesgos.md` | Diseño, comandos, límites y criterios de verificación de la Unidad 2.7. |
 | `docs/gate2-agente-academico.md` | Recorrido integrado, comandos y límites del Gate 2. |
+| `docs/ficha_diseno_funcional.md` | Problema, requerimientos, MVP, arquitectura, criterios de aceptación y plan de U3.1. |
+| `docs/diagrama_arquitectura_u3_1.png` y `docs/casos_aceptacion_u3_1.md` | Arquitectura propuesta y conjunto fijo de diez consultas para el proyecto final. |
+| `docs/revision_alcance.md` | Hallazgos y decisiones de la autorrevisión inicial de U3.1; falta repetirla después de al menos un día. |
+| `presupuesto_alcance.py`, `verificar_ficha.py`, `ficha_datos.py`, `resumen_ficha.py` y `verificar_ficha_completa.py` | Presupuesto y comprobaciones reproducibles de la ficha. |
 | [`docs/pruebas_agente.png`](docs/pruebas_agente.png) | Captura del primer ensayo con Gemini; muestra un caso de abstención clasificado incorrectamente que se corrigió después. |
 | `docs/pruebas_tunning.png` | Captura de la validación local del dataset del proyecto personal. |
 | `.env.example` | Plantilla de configuración sin credenciales reales. |
@@ -712,11 +715,44 @@ Una nueva ejecución real de los mismos dos casos terminó con `Ensayo: correcto
 Para usar la imagen como evidencia final del Gate, hay que reemplazarla por una
 captura de esa ejecución corregida.
 
+### Unidad 3.1: diseño funcional del proyecto final
+
+La [Ficha de Diseño Funcional](docs/ficha_diseno_funcional.md) concreta el caso
+para el perfil Backend / Integración de APIs. El MVP recibe preguntas mediante
+un servicio, consulta variaciones del catálogo ficticio y definiciones del
+corpus, muestra fuentes y se abstiene cuando falta evidencia. La
+[arquitectura propuesta](docs/diagrama_arquitectura_u3_1.png) aprovecha el
+agente y el RAG del Gate 2. FastAPI y Docker figuran como entregas de las
+próximas sesiones; todavía no son componentes implementados.
+
+El plan usa 20 horas disponibles (2 horas diarias durante 10 días): 10 horas
+para construcción, 6 para pruebas, documentación y defensa, y 4 como margen de
+imprevistos. Los [diez casos de aceptación](docs/casos_aceptacion_u3_1.md)
+fijan los resultados esperados antes de evaluar el futuro servicio. Para revisar
+la coherencia de la ficha sin clave de API ni llamadas de red, desde la raíz:
+
+```powershell
+python -X utf8 presupuesto_alcance.py
+python -X utf8 verificar_ficha.py
+python -X utf8 resumen_ficha.py
+python -X utf8 verificar_ficha_completa.py
+```
+
+El presupuesto confirma que los imprescindibles caben en 10 horas de
+construcción. El resumen muestra 4 RF imprescindibles, 3 RNF, 7 criterios y 5
+hitos que suman 16 horas, sin requisitos ni criterios sueltos. El verificador
+completo confirma la coherencia formal y avisa que la
+[autorrevisión inicial](docs/revision_alcance.md) debe repetirse después de al
+menos un día para cumplir la pauta de la actividad. Estas comprobaciones
+validan el diseño documental; no demuestran aún que el servicio futuro cumpla
+los criterios de aceptación.
+
 ## Historial de versiones y avances
 
-Los siguientes hitos proceden de los commits publicados. Desde el cierre
-técnico del Gate 1, los avances se presentan como parte del Módulo 2; los
-números de unidad identifican etapas del curso y no son etiquetas de Git:
+Los hitos anteriores a U3.1 proceden de los commits publicados. Desde el cierre
+técnico del Gate 1, los avances se presentan por módulo y unidad; los números
+de unidad identifican etapas del curso y no son etiquetas de Git. La fila de
+U3.1 deja un espacio para el ID del commit manual:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -738,6 +774,10 @@ números de unidad identifican etapas del curso y no son etiquetas de Git:
 | Módulo 2 · Unidad 2.5 | 2026-11-16 | RAG con diez documentos ficticios, Chroma persistente, citas, evaluación de 22 preguntas, registro de latencia y costo estimado, pruebas, guía y captura de respaldo. | `d8f860e` |
 | Módulo 2 · Unidad 2.6 | 2026-11-20 | Dos datasets ficticios de 15 pares con balance y validación, dos pruebas negativas por caso, decisiones de personalización fundamentadas y captura de ejecución local. | `e082cc0` |
 | Módulo 2 · Unidad 2.7 | 2026-11-25 | Trazas JSON del RAG, filtro de inyección, consumo por consulta, versionado y aprobación local de prompts, matriz de seis riesgos, ejemplo sin API y pruebas. | `46dda14` |
+| Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `[ID_DEL_COMMIT]` |
+
+Tras hacer el commit manual de U3.1, reemplaza `[ID_DEL_COMMIT]` por el ID
+abreviado de ese commit y registra el ajuste del README en un segundo commit.
 
 ## Alcance de los resultados
 
