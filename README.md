@@ -773,6 +773,7 @@ identifican etapas del curso y no son etiquetas de Git:
 | Módulo 2 · Unidad 2.5 | 2026-11-16 | RAG con diez documentos ficticios, Chroma persistente, citas, evaluación de 22 preguntas, registro de latencia y costo estimado, pruebas, guía y captura de respaldo. | `d8f860e` |
 | Módulo 2 · Unidad 2.6 | 2026-11-20 | Dos datasets ficticios de 15 pares con balance y validación, dos pruebas negativas por caso, decisiones de personalización fundamentadas y captura de ejecución local. | `e082cc0` |
 | Módulo 2 · Unidad 2.7 | 2026-11-25 | Trazas JSON del RAG, filtro de inyección, consumo por consulta, versionado y aprobación local de prompts, matriz de seis riesgos, ejemplo sin API y pruebas. | `46dda14` |
+| Módulo 2 · Gate 2 | 2026-11-29 | Agente académico integrado con RAG documental, actualización del índice, abstención sin evidencia, trazas relacionadas, pruebas y guía de reproducción. | `51c5a23` |
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
 
 ## Alcance de los resultados
