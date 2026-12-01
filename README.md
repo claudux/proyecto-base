@@ -749,10 +749,9 @@ los criterios de aceptación.
 
 ## Historial de versiones y avances
 
-Los hitos anteriores a U3.1 proceden de los commits publicados. Desde el cierre
-técnico del Gate 1, los avances se presentan por módulo y unidad; los números
-de unidad identifican etapas del curso y no son etiquetas de Git. La fila de
-U3.1 deja un espacio para el ID del commit manual:
+Los hitos proceden de los commits publicados. Desde el cierre técnico del Gate
+1, los avances se presentan por módulo y unidad; los números de unidad
+identifican etapas del curso y no son etiquetas de Git:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -774,10 +773,7 @@ U3.1 deja un espacio para el ID del commit manual:
 | Módulo 2 · Unidad 2.5 | 2026-11-16 | RAG con diez documentos ficticios, Chroma persistente, citas, evaluación de 22 preguntas, registro de latencia y costo estimado, pruebas, guía y captura de respaldo. | `d8f860e` |
 | Módulo 2 · Unidad 2.6 | 2026-11-20 | Dos datasets ficticios de 15 pares con balance y validación, dos pruebas negativas por caso, decisiones de personalización fundamentadas y captura de ejecución local. | `e082cc0` |
 | Módulo 2 · Unidad 2.7 | 2026-11-25 | Trazas JSON del RAG, filtro de inyección, consumo por consulta, versionado y aprobación local de prompts, matriz de seis riesgos, ejemplo sin API y pruebas. | `46dda14` |
-| Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `[ID_DEL_COMMIT]` |
-
-Tras hacer el commit manual de U3.1, reemplaza `[ID_DEL_COMMIT]` por el ID
-abreviado de ese commit y registra el ajuste del README en un segundo commit.
+| Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
 
 ## Alcance de los resultados
 
