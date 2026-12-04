@@ -826,9 +826,9 @@ del modelo y el arranque en contenedor siguen pendientes.
 
 ## Historial de versiones y avances
 
-Las filas con ID proceden de commits publicados; U3.2 conserva un marcador para
-el commit manual. Desde el cierre técnico del Gate 1, los avances se presentan
-por módulo y unidad; los números de unidad no son etiquetas de Git:
+Las filas con ID proceden de commits publicados. Desde el cierre técnico del
+Gate 1, los avances se presentan por módulo y unidad; los números de unidad no
+son etiquetas de Git:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -852,7 +852,7 @@ por módulo y unidad; los números de unidad no son etiquetas de Git:
 | Módulo 2 · Unidad 2.7 | 2026-11-25 | Trazas JSON del RAG, filtro de inyección, consumo por consulta, versionado y aprobación local de prompts, matriz de seis riesgos, ejemplo sin API y pruebas. | `46dda14` |
 | Módulo 2 · Gate 2 | 2026-11-29 | Agente académico integrado con RAG documental, actualización del índice, abstención sin evidencia, trazas relacionadas, pruebas y guía de reproducción. | `51c5a23` |
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
-| Módulo 3 · Unidad 3.2 | 2026-12-01 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `[ID_DEL_COMMIT_U3_2]` |
+| Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
 
 ## Alcance de los resultados
 
