@@ -35,6 +35,8 @@ autorizadas y su verificación automática siguen pendientes.
   sospechosos antes del prompt y registra consumo sin copiar preguntas al log nuevo.
 - Versiona el prompt RAG, permite revisar cambios antes de activarlos y mantiene
   una matriz de riesgos específica del asistente académico.
+- Expone el caso ficticio como API FastAPI con cuatro rutas, contratos tipados,
+  errores uniformes y pruebas internas y por HTTP real.
 
 Para el Gate 2, la entrada principal es el agente académico. Usa herramientas
 del catálogo para cifras y el RAG para preguntas documentales; los ejemplos
@@ -142,6 +144,9 @@ su funcionamiento y la calidad de sus respuestas.
 | `docs/diagrama_arquitectura_u3_1.png` y `docs/casos_aceptacion_u3_1.md` | Arquitectura propuesta y conjunto fijo de diez consultas para el proyecto final. |
 | `docs/revision_alcance.md` | Hallazgos y decisiones de la autorrevisión inicial de U3.1; falta repetirla después de al menos un día. |
 | `presupuesto_alcance.py`, `verificar_ficha.py`, `ficha_datos.py`, `resumen_ficha.py` y `verificar_ficha_completa.py` | Presupuesto y comprobaciones reproducibles de la ficha. |
+| `servicio/` | API FastAPI de U3.2: esquemas, lógica, rutas y errores uniformes. |
+| `casos.py`, `cliente_externo.py`, `registrar_pruebas.py` y `tests/test_servicio.py` | Tabla compartida de casos y pruebas dentro del proceso y por HTTP real. |
+| `verificar_fastapi.py`, `verificar_servicio.py`, `docs/unidad-3-2-fastapi.md` y `docs/registro_pruebas.md` | Comprobación de dependencias, verificador del servicio, guía y evidencia de U3.2. |
 | [`docs/pruebas_agente.png`](docs/pruebas_agente.png) | Captura del primer ensayo con Gemini; muestra un caso de abstención clasificado incorrectamente que se corrigió después. |
 | `docs/pruebas_tunning.png` | Captura de la validación local del dataset del proyecto personal. |
 | `.env.example` | Plantilla de configuración sin credenciales reales. |
@@ -722,8 +727,8 @@ para el perfil Backend / Integración de APIs. El MVP recibe preguntas mediante
 un servicio, consulta variaciones del catálogo ficticio y definiciones del
 corpus, muestra fuentes y se abstiene cuando falta evidencia. La
 [arquitectura propuesta](docs/diagrama_arquitectura_u3_1.png) aprovecha el
-agente y el RAG del Gate 2. FastAPI y Docker figuran como entregas de las
-próximas sesiones; todavía no son componentes implementados.
+agente y el RAG del Gate 2. La ficha planificó FastAPI y Docker; FastAPI se
+implementó en U3.2 y Docker corresponde a una sesión posterior.
 
 El plan usa 20 horas disponibles (2 horas diarias durante 10 días): 10 horas
 para construcción, 6 para pruebas, documentación y defensa, y 4 como margen de
@@ -744,14 +749,86 @@ hitos que suman 16 horas, sin requisitos ni criterios sueltos. El verificador
 completo confirma la coherencia formal y avisa que la
 [autorrevisión inicial](docs/revision_alcance.md) debe repetirse después de al
 menos un día para cumplir la pauta de la actividad. Estas comprobaciones
-validan el diseño documental; no demuestran aún que el servicio futuro cumpla
-los criterios de aceptación.
+validan el diseño documental; la comprobación del servicio se documenta en U3.2
+y los criterios de calidad del modelo y contenedor siguen pendientes.
+
+### Unidad 3.2: servicio FastAPI y pruebas HTTP
+
+El servicio ya expone cuatro rutas: `GET /salud`, `POST /consulta`,
+`GET /indicadores/{nombre}` y `GET /fuentes/{fuente_id}`. Los modelos de Pydantic
+definen las entradas y salidas; `/docs`, `/redoc` y `/openapi.json` muestran el
+contrato. Los errores 404, 405, 422 y 503 tienen una forma uniforme y no
+repiten el valor enviado. La [guía de U3.2](docs/unidad-3-2-fastapi.md) describe
+la estructura, los comandos y sus límites.
+
+El modo predeterminado `SERVICIO_MODO=local` usa el catálogo y los documentos
+ficticios de forma determinista, sin clave ni llamadas a Gemini. Sigue estos
+pasos desde la raíz del repositorio en PowerShell:
+
+1. **Prepara el entorno** en la primera terminal. `Test-Path` debe devolver
+   `True` y el verificador debe terminar con `Importaciones correctas`.
+
+   ```powershell
+   Test-Path .\servicio\main.py
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   $env:SERVICIO_MODO = "local"
+   .\.venv\Scripts\python.exe -X utf8 verificar_fastapi.py
+   ```
+
+2. **Comprueba el servicio sin servidor.** El verificador debe cumplir 8 de 8
+   comprobaciones y la suite completa debe aprobar 83 pruebas.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 verificar_servicio.py
+   .\.venv\Scripts\python.exe -X utf8 -m pytest -q
+   ```
+
+3. **Inicia FastAPI** en esa terminal y déjala abierta. Visita
+   `http://127.0.0.1:8000/docs` para explorar las cuatro rutas y sus esquemas.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 -m uvicorn servicio.main:app --host 127.0.0.1 --port 8000
+   ```
+
+4. **Prueba las rutas** desde una segunda terminal, también en la raíz. La
+   consulta debe devolver 68 % en 2024, 74 % en 2025, una subida de 6 puntos
+   porcentuales y la fuente ficticia `FICHA-A`.
+
+   ```powershell
+   $env:SERVICIO_MODO = "local"
+   $cuerpo = @{ pregunta = "¿Cómo cambió la tasa de aprobación entre 2024 y 2025?"; session_id = "demo-01" } | ConvertTo-Json
+   Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consulta -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($cuerpo))
+   Invoke-RestMethod http://127.0.0.1:8000/salud
+   Invoke-RestMethod "http://127.0.0.1:8000/indicadores/aprobacion?periodo=2025"
+   Invoke-RestMethod http://127.0.0.1:8000/fuentes/FICHA-A
+   ```
+
+   La captura muestra Swagger y estas consultas manuales en modo local:
+
+   ![Swagger con las cuatro rutas FastAPI y respuestas manuales del modo local](docs/pruebas_routes_fastapi.png)
+
+5. **Ejecuta los casos por HTTP real** en la segunda terminal. Ambos comandos
+   deben informar 16 de 16 casos cumplidos. El segundo actualiza
+   [el registro de pruebas](docs/registro_pruebas.md) con los resultados de la
+   ejecución dentro del proceso y contra Uvicorn.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 cliente_externo.py
+   .\.venv\Scripts\python.exe -X utf8 registrar_pruebas.py
+   ```
+
+6. **Detén el servidor** con `Ctrl+C` en la primera terminal.
+
+El modo opcional `SERVICIO_MODO=gemini` llama al agente del Gate 2; requiere
+clave e índice, consume cuota y debe evaluarse por separado. La captura y el
+registro anteriores validan el contrato HTTP local. La calidad de respuestas
+del modelo y el arranque en contenedor siguen pendientes.
 
 ## Historial de versiones y avances
 
-Los hitos proceden de los commits publicados. Desde el cierre técnico del Gate
-1, los avances se presentan por módulo y unidad; los números de unidad
-identifican etapas del curso y no son etiquetas de Git:
+Las filas con ID proceden de commits publicados; U3.2 conserva un marcador para
+el commit manual. Desde el cierre técnico del Gate 1, los avances se presentan
+por módulo y unidad; los números de unidad no son etiquetas de Git:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -775,6 +852,7 @@ identifican etapas del curso y no son etiquetas de Git:
 | Módulo 2 · Unidad 2.7 | 2026-11-25 | Trazas JSON del RAG, filtro de inyección, consumo por consulta, versionado y aprobación local de prompts, matriz de seis riesgos, ejemplo sin API y pruebas. | `46dda14` |
 | Módulo 2 · Gate 2 | 2026-11-29 | Agente académico integrado con RAG documental, actualización del índice, abstención sin evidencia, trazas relacionadas, pruebas y guía de reproducción. | `51c5a23` |
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
+| Módulo 3 · Unidad 3.2 | 2026-12-01 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `[ID_DEL_COMMIT_U3_2]` |
 
 ## Alcance de los resultados
 
