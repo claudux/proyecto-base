@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="790" viewBox="0 0 1260 790" role="img" aria-labelledby="title desc">
+  <title id="title">Matriz de pruebas de QA · Unidad 3.5</title>
+  <desc id="desc">Nueve escenarios aprobados. Dos válidos, uno inválido y seis de borde. Por cada caso se indica el requisito, el código HTTP esperado y observado, y el resultado.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #172937; }
+    .hero { fill: #fff; font-weight: 700; }
+    .subtitle { fill: #cddfe4; font-size: 18px; }
+    .head { font-size: 15px; font-weight: 700; fill: #264a56; }
+    .row { font-size: 17px; }
+    .id { font-size: 16px; font-weight: 700; fill: #13586a; }
+    .badge { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .center { text-anchor: middle; }
+    .footer { font-size: 15px; fill: #3b5562; }
+  </style>
+  <rect width="1260" height="790" fill="#f1f6f7"/>
+  <rect x="25" y="24" width="1210" height="139" rx="20" fill="#153746"/>
+  <text x="54" y="64" class="subtitle">UNIDAD 3.5 · EJECUCIÓN EN MEMORIA</text>
+  <text x="54" y="115" class="hero" font-size="42">Matriz de pruebas de QA</text>
+  <text x="54" y="143" class="subtitle">2 válidos · 1 inválido · 6 de borde</text>
+  <rect x="1006" y="52" width="197" height="83" rx="14" fill="#236054"/>
+  <text x="1104" y="91" class="hero center" font-size="32">9 de 9</text>
+  <text x="1104" y="115" class="subtitle center" style="fill:#e3f4ed">escenarios aprobados</text>
+  <rect x="25" y="184" width="1210" height="536" rx="14" fill="#fff" stroke="#c9dadf"/>
+  <path d="M39 184H1221Q1235 184 1235 198V234H25V198Q25 184 39 184Z" fill="#dcebed"/>
+  <text x="53" y="216" class="head">Caso</text>
+  <text x="168" y="216" class="head center">Tipo</text>
+  <text x="237" y="216" class="head">Escenario</text>
+  <text x="645" y="216" class="head">Cobertura</text>
+  <text x="901" y="216" class="head center">HTTP esperado</text>
+  <text x="1031" y="216" class="head center">HTTP observado</text>
+  <text x="1157" y="216" class="head center">Resultado</text>
+  <g id="MP-01">
+    <rect x="26" y="234" width="1208" height="53" fill="#fff"/>
+    <text x="53" y="267" class="id">MP-01</text>
+    <rect x="123" y="246" width="90" height="30" rx="15" fill="#dbf3ef"/>
+    <text x="168" y="266" class="badge" style="fill:#0e5753">válido</text>
+    <text x="237" y="267" class="row">Variación de aprobación entre 2024 y 2025</text>
+    <text x="645" y="267" class="row">RF-01, RF-02, CA-02</text>
+    <text x="901" y="267" class="row center">200</text>
+    <text x="1031" y="267" class="row center">200</text>
+    <rect x="1116" y="246" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="266" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-02">
+    <rect x="26" y="288" width="1208" height="53" fill="#f2f7f8"/>
+    <text x="53" y="321" class="id">MP-02</text>
+    <rect x="123" y="300" width="90" height="30" rx="15" fill="#dbf3ef"/>
+    <text x="168" y="320" class="badge" style="fill:#0e5753">válido</text>
+    <text x="237" y="321" class="row">Definición documental de retención</text>
+    <text x="645" y="321" class="row">RF-03, CA-03</text>
+    <text x="901" y="321" class="row center">200</text>
+    <text x="1031" y="321" class="row center">200</text>
+    <rect x="1116" y="300" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="320" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-03">
+    <rect x="26" y="342" width="1208" height="53" fill="#fff"/>
+    <text x="53" y="375" class="id">MP-03</text>
+    <rect x="123" y="354" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="374" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="375" class="row">Consulta fuera del catálogo</text>
+    <text x="645" y="375" class="row">RF-04, CA-04</text>
+    <text x="901" y="375" class="row center">200</text>
+    <text x="1031" y="375" class="row center">200</text>
+    <rect x="1116" y="354" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="374" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-04">
+    <rect x="26" y="396" width="1208" height="53" fill="#f2f7f8"/>
+    <text x="53" y="429" class="id">MP-04</text>
+    <rect x="123" y="408" width="90" height="30" rx="15" fill="#fbe5ea"/>
+    <text x="168" y="428" class="badge" style="fill:#892846">inválido</text>
+    <text x="237" y="429" class="row">Solicitud sin el campo pregunta</text>
+    <text x="645" y="429" class="row">RF-01</text>
+    <text x="901" y="429" class="row center">422</text>
+    <text x="1031" y="429" class="row center">422</text>
+    <rect x="1116" y="408" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="428" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-05">
+    <rect x="26" y="450" width="1208" height="53" fill="#fff"/>
+    <text x="53" y="483" class="id">MP-05</text>
+    <rect x="123" y="462" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="482" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="483" class="row">Pregunta de 2 caracteres</text>
+    <text x="645" y="483" class="row">RF-01</text>
+    <text x="901" y="483" class="row center">422</text>
+    <text x="1031" y="483" class="row center">422</text>
+    <rect x="1116" y="462" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="482" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-06">
+    <rect x="26" y="504" width="1208" height="53" fill="#f2f7f8"/>
+    <text x="53" y="537" class="id">MP-06</text>
+    <rect x="123" y="516" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="536" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="537" class="row">Pregunta de 3 caracteres</text>
+    <text x="645" y="537" class="row">RF-01, RF-04</text>
+    <text x="901" y="537" class="row center">200</text>
+    <text x="1031" y="537" class="row center">200</text>
+    <rect x="1116" y="516" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="536" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-07">
+    <rect x="26" y="558" width="1208" height="53" fill="#fff"/>
+    <text x="53" y="591" class="id">MP-07</text>
+    <rect x="123" y="570" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="590" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="591" class="row">Pregunta de 500 caracteres</text>
+    <text x="645" y="591" class="row">RF-01, RF-04</text>
+    <text x="901" y="591" class="row center">200</text>
+    <text x="1031" y="591" class="row center">200</text>
+    <rect x="1116" y="570" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="590" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-08">
+    <rect x="26" y="612" width="1208" height="53" fill="#f2f7f8"/>
+    <text x="53" y="645" class="id">MP-08</text>
+    <rect x="123" y="624" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="644" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="645" class="row">Pregunta de 501 caracteres</text>
+    <text x="645" y="645" class="row">RF-01</text>
+    <text x="901" y="645" class="row center">422</text>
+    <text x="1031" y="645" class="row center">422</text>
+    <rect x="1116" y="624" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="644" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <g id="MP-09">
+    <rect x="26" y="666" width="1208" height="53" fill="#fff"/>
+    <text x="53" y="699" class="id">MP-09</text>
+    <rect x="123" y="678" width="90" height="30" rx="15" fill="#ffefca"/>
+    <text x="168" y="698" class="badge" style="fill:#6b4600">borde</text>
+    <text x="237" y="699" class="row">Indicador con período no disponible</text>
+    <text x="645" y="699" class="row">RF-02</text>
+    <text x="901" y="699" class="row center">404</text>
+    <text x="1031" y="699" class="row center">404</text>
+    <rect x="1116" y="678" width="82" height="30" rx="15" fill="#e0f3e7"/>
+    <text x="1157" y="698" class="badge" style="fill:#16583b">PASA</text>
+  </g>
+  <text x="53" y="756" class="footer">Fuente: docs/matriz_pruebas.md · FastAPI en memoria · Sin contenedores ni credenciales reales</text>
+</svg>

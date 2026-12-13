@@ -975,6 +975,8 @@ El [registro de sondas](docs/registro_alucinaciones.md) documenta lo que el agen
 bloquea y los casos que requieren revisión humana. La [matriz de riesgos](docs/matriz_riesgos.md)
 enlaza cada mitigación con sus pruebas y muestra el riesgo residual.
 
+![Matriz de QA con los nueve casos, sus requisitos y los resultados HTTP](docs/matriz_qa_u3_5.svg)
+
 Desde la raíz, con las dependencias de desarrollo instaladas, ejecuta:
 
 ```powershell
