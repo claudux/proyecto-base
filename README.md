@@ -933,7 +933,7 @@ independiente queda pendiente hasta que exista una ejecución real.
 
 Las filas con ID proceden de commits publicados. Desde el cierre técnico del
 Gate 1, los avances se presentan por módulo y unidad; los números de unidad no
-son etiquetas de Git. El ID de U3.3 se añadirá después del commit manual:
+son etiquetas de Git:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -958,7 +958,7 @@ son etiquetas de Git. El ID de U3.3 se añadirá después del commit manual:
 | Módulo 2 · Gate 2 | 2026-11-29 | Agente académico integrado con RAG documental, actualización del índice, abstención sin evidencia, trazas relacionadas, pruebas y guía de reproducción. | `51c5a23` |
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
 | Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
-| Módulo 3 · Unidad 3.3 | 2026-12-04 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | Pendiente |
+| Módulo 3 · Unidad 3.3 | 2026-12-13 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | `87cbb60` |
 
 ## Alcance de los resultados
 
