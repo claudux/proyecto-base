@@ -1027,8 +1027,8 @@ son etiquetas de Git:
 | Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
 | Módulo 3 · Unidad 3.3 | 2026-12-13 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | `87cbb60` |
 | Módulo 3 · Unidad 3.4 | 2026-12-13 | Pruebas parciales, 16 escenarios por la interfaz en Compose, dos ajustes medidos y registro de ejecución. | `e5db97c` |
-| Módulo 3 · Unidad 3.5 | | Matriz de QA, sondas de fundamentación, mitigaciones verificadas y evidencia de ejecución sin Docker. | `ddfe984` |
-| Módulo 3 · Unidad 3.6 | | README técnico, referencia de API verificable, decisiones, limitaciones y preparación de la entrega. | Pendiente |
+| Módulo 3 · Unidad 3.5 | 2026-12-13 | Matriz de QA, sondas de fundamentación, mitigaciones verificadas y evidencia de ejecución sin Docker. | `ddfe984` |
+| Módulo 3 · Unidad 3.6 | 2026-12-13 | README técnico, referencia de API verificable, decisiones, limitaciones y preparación de la entrega. | `161508` |
 
 ## Alcance de los resultados
 
