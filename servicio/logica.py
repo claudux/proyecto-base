@@ -83,7 +83,8 @@ def _consulta_local(pregunta: str) -> dict:
             "modo": "local",
             "trace_id": None,
         }
-    if len(anios) >= 2 and any(p in texto for p in ("cambio", "vario", "aumento", "entre")):
+    comparaciones = ("cambio", "vario", "variacion", "diferencia", "aumento", "entre")
+    if len(anios) >= 2 and any(p in texto for p in comparaciones):
         inicial, final = anios[0], anios[1]
         if inicial not in dato.valores or final not in dato.valores:
             return _sin_evidencia()

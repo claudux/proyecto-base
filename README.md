@@ -929,6 +929,44 @@ El [registro de U3.3](docs/verificacion_cruzada.md) contiene los seis criterios
 para que otra persona pruebe el despliegue desde un clon limpio. La revisión
 independiente queda pendiente hasta que exista una ejecución real.
 
+## Unidad 3.4: integración de extremo a extremo
+
+Los [16 escenarios](escenarios.py) entran por `POST /consulta` de la interfaz
+en el puerto 8080. Incluyen los diez casos fijos de U3.1, variantes, entradas
+inválidas y controles. La API consulta el catálogo y corpus ficticios en modo
+local. El [registro de ejecución](docs/registro_ejecucion.md) identifica las
+imágenes, los resultados y los límites de esta corrida simulada.
+
+- [Pruebas parciales](docs/pruebas_parciales.md) de catálogo, consulta local,
+  configuración y adaptación del agente.
+- [Bitácora de ajustes](docs/bitacora_ajustes.md) con dos mejoras medidas sobre
+  los mismos escenarios: 13/16 → 15/16 → 16/16.
+- [Ejercicios de los bloques 39 a 41](ejercicios/u3.4/README.md) con prácticas
+  de aislamiento, diagnóstico, ejecución y revisión de evidencia.
+
+Desde la raíz, con Docker activo, las dependencias de desarrollo instaladas
+y `SERVICIO_MODO=local`, ejecuta:
+
+```powershell
+docker compose up -d --build --wait
+.\.venv\Scripts\python.exe -X utf8 verificar_parciales.py
+.\.venv\Scripts\python.exe -X utf8 ejecutar_escenarios.py --dos-veces
+.\.venv\Scripts\python.exe -X utf8 verificar_ejecucion.py
+```
+
+Tras confirmar el código, el autor puede ejecutar
+`python registrar_ejecucion.py --confirmar-git` y después
+`python verificar_registro.py --confirmar-git` desde el entorno virtual.
+Esa opción vincula la evidencia con el commit. Con solo cambios en el registro,
+la evidencia sigue vigente. Finaliza con `docker compose down`.
+
+**Evidencia visual de U3.4.** La interfaz muestra una baja de 2 puntos
+porcentuales en la tasa de retención al consultar de 2025 a 2024 y cita
+`FICHA-C`. La terminal muestra ambos servicios de Compose en estado `healthy`
+y el verificador con 16 de 16 escenarios y 5 de 5 comprobaciones cumplidas.
+
+![Consulta de retención en la interfaz y verificación de los 16 escenarios de U3.4](docs/respaldo_ajustes_3.4.png)
+
 ## Historial de versiones y avances
 
 Las filas con ID proceden de commits publicados. Desde el cierre técnico del
@@ -959,6 +997,7 @@ son etiquetas de Git:
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
 | Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
 | Módulo 3 · Unidad 3.3 | 2026-12-13 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | `87cbb60` |
+| Módulo 3 · Unidad 3.4 | | Pruebas parciales, 16 escenarios por la interfaz en Compose, dos ajustes medidos y registro de ejecución. | Pendiente |
 
 ## Alcance de los resultados
 
