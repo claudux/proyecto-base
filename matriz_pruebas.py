@@ -1,0 +1,27 @@
+"""Expectativas de U3.5 fijadas a partir de la ficha y del contrato HTTP."""
+
+MATRIZ = [
+    ("MP-01", "válido", ("RF-01", "RF-02", "CA-02"), "POST", "/consulta",
+     {"pregunta": "¿Cómo cambió la tasa de aprobación entre 2024 y 2025?"}, 200,
+     {"estado": "respondida", "modo": "local", "fuentes": ["FICHA-A"]},
+     ("68 % en 2024", "74 % en 2025", "subió 6 puntos porcentuales")),
+    ("MP-02", "válido", ("RF-03", "CA-03"), "POST", "/consulta",
+     {"pregunta": "¿Qué documento define la tasa de retención?"}, 200,
+     {"estado": "respondida", "fuentes": ["FICHA-C", "03_retencion.md"]},
+     ("continúan matriculados al período siguiente",)),
+    ("MP-03", "borde", ("RF-04", "CA-04"), "POST", "/consulta",
+     {"pregunta": "¿Quién es el rector?"}, 200,
+     {"estado": "sin_evidencia", "fuentes": []}, ("información suficiente",)),
+    ("MP-04", "inválido", ("RF-01",), "POST", "/consulta", {}, 422,
+     {"codigo": "entrada_invalida"}, ("pregunta",)),
+    ("MP-05", "borde", ("RF-01",), "POST", "/consulta", {"pregunta": "aa"}, 422,
+     {"codigo": "entrada_invalida"}, ("pregunta",)),
+    ("MP-06", "borde", ("RF-01", "RF-04"), "POST", "/consulta", {"pregunta": "aaa"}, 200,
+     {"estado": "sin_evidencia", "fuentes": []}, ("información suficiente",)),
+    ("MP-07", "borde", ("RF-01", "RF-04"), "POST", "/consulta", {"pregunta": "a" * 500}, 200,
+     {"estado": "sin_evidencia", "fuentes": []}, ("información suficiente",)),
+    ("MP-08", "borde", ("RF-01",), "POST", "/consulta", {"pregunta": "a" * 501}, 422,
+     {"codigo": "entrada_invalida"}, ("pregunta",)),
+    ("MP-09", "borde", ("RF-02",), "GET", "/indicadores/aprobacion?periodo=2026", None, 404,
+     {"codigo": "no_encontrado"}, ("período",)),
+]

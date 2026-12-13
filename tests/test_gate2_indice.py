@@ -2,10 +2,20 @@
 
 import json
 
+import pytest
 from langchain_core.documents import Document
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
 import rag.indice as indice
+
+
+def test_rechaza_indice_desactualizado_antes_de_preparar_embeddings(carpeta_temporal, monkeypatch):
+    monkeypatch.setattr(indice, "ALMACEN", carpeta_temporal)
+    (carpeta_temporal / "manifiesto.json").write_text('{"huella": "anterior"}', encoding="utf-8")
+    monkeypatch.setattr(indice, "cargar_documentos", lambda: [])
+    monkeypatch.setattr(indice, "crear_embeddings", lambda: pytest.fail("Índice inválido llegó al proveedor"))
+    with pytest.raises(ValueError, match="corpus o la configuración cambiaron"):
+        indice.cargar_indice()
 
 
 def test_actualizar_indice_agrega_modifica_y_retira(carpeta_temporal, monkeypatch):

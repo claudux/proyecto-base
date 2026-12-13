@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY servicio/ servicio/
 COPY cliente_gemini/ cliente_gemini/
 COPY rag/ rag/
-COPY datos_agente_academico.py herramientas_academicas.py agente_academico.py ./
+COPY datos_agente_academico.py herramientas_academicas.py agente_academico.py fundamentacion_academica.py ./
 RUN mkdir -p /app/rag/almacen /app/rag/estado_local && \
     useradd --create-home --uid 10001 app && \
     chown -R app:app /app/rag/almacen /app/rag/estado_local

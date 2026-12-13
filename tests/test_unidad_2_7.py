@@ -74,6 +74,8 @@ def test_consumo_ausente_y_error_no_filtran_contenido(carpeta_temporal):
 
     resultado = procesar_consulta("pregunta privada", recuperar, lambda *_: ("Respuesta [1]", None))
     assert resultado["tokens_generacion"]["total"] is None
+    assert resultado["usd_embeddings"] is None
+    assert resultado["usd_generacion_estimado"] is None
     with pytest.raises(RuntimeError, match="fallo privado"):
         procesar_consulta("otra pregunta", recuperar, lambda *_: (_ for _ in ()).throw(RuntimeError("fallo privado")))
     eventos = [json.loads(linea) for linea in salida.getvalue().splitlines()]

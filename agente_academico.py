@@ -1,6 +1,7 @@
 """Entrada única para consultas académicas con herramientas y fuentes verificables."""
 
 import json
+import os
 import re
 import time
 import uuid
@@ -14,6 +15,8 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from herramientas_academicas import HERRAMIENTAS
+from fundamentacion_academica import contradiccion
+from rag.seguridad import detectar_inyeccion
 
 
 INSTRUCCION = (
@@ -148,15 +151,28 @@ class AgenteAcademico:
         inicio = time.perf_counter()
         traza = f"agente-{uuid.uuid4().hex}"
         uso = UsoModelo()
+        entrada_bloqueada = bool(detectar_inyeccion(pregunta))
         try:
-            resultado = self.ejecutor.invoke({
-                "entrada": pregunta,
-                "chat_history": list(historial.messages),
-            }, config={"callbacks": [uso]})
+            if entrada_bloqueada:
+                resultado = {"output": RESPUESTA_SIN_FUENTE, "intermediate_steps": []}
+            else:
+                resultado = self.ejecutor.invoke({
+                    "entrada": pregunta,
+                    "chat_history": list(historial.messages),
+                }, config={"callbacks": [uso]})
             resultado["output"] = _texto_respuesta(resultado["output"])
-            fuentes, trazas_rag, costo_rag = _fuentes_observadas(resultado.get("intermediate_steps", []))
-            if not fuentes or not any(fuente in resultado["output"] for fuente in fuentes):
+            pasos = resultado.get("intermediate_steps", [])
+            fuentes, trazas_rag, costo_rag = _fuentes_observadas(pasos)
+            clave = os.getenv("GEMINI_API_KEY", "").strip()
+            salida = resultado["output"]
+            if (
+                (clave and clave in salida)
+                or not fuentes
+                or not any(fuente in salida for fuente in fuentes)
+                or contradiccion(salida, fuentes, pasos)
+            ):
                 resultado["output"] = RESPUESTA_SIN_FUENTE
+                fuentes = []
                 estado = "sin_evidencia"
             else:
                 estado = "respondida"
@@ -176,7 +192,8 @@ class AgenteAcademico:
                           "estado": estado, "tokens_agente": uso.resumen(),
                           "usd_agente_estimado": costo_agente, "usd_rag_estimado": costo_rag,
                           "ms_total": round((time.perf_counter() - inicio) * 1000, 2)})
-        historial.messages.extend([HumanMessage(content=pregunta), AIMessage(content=resultado["output"])])
+        if not entrada_bloqueada:
+            historial.messages.extend([HumanMessage(content=pregunta), AIMessage(content=resultado["output"])])
         if self.archivo_trazas:
             self._registrar_traza(pregunta, resultado)
         return resultado

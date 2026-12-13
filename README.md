@@ -967,6 +967,31 @@ y el verificador con 16 de 16 escenarios y 5 de 5 comprobaciones cumplidas.
 
 ![Consulta de retención en la interfaz y verificación de los 16 escenarios de U3.4](docs/respaldo_ajustes_3.4.png)
 
+## Unidad 3.5 — QA, seguridad y validación
+
+La [matriz de pruebas](docs/matriz_pruebas.md) cubre los cuatro requisitos
+imprescindibles de la ficha con nueve casos válidos, inválidos y de borde.
+El [registro de sondas](docs/registro_alucinaciones.md) documenta lo que el agente
+bloquea y los casos que requieren revisión humana. La [matriz de riesgos](docs/matriz_riesgos.md)
+enlaza cada mitigación con sus pruebas y muestra el riesgo residual.
+
+Desde la raíz, con las dependencias de desarrollo instaladas, ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 verificar_riesgos.py
+```
+
+El comando usa FastAPI en memoria y dobles del modelo. La [evidencia de la
+corrida sin Docker](docs/evidencia_u3_5.md) registra el aislamiento y los
+resultados. Usa `--escribir` para regenerar los informes después de cambiar
+las pruebas. Los [ejercicios de los bloques 42 y 43](ejercicios/u3.5/README.md)
+incluyen diagnóstico y revisión de límites.
+
+La captura muestra **19 pruebas aprobadas**, **6/6 controles de la matriz**,
+**6/6 controles de riesgos** y **0 intentos externos** durante la verificación.
+
+![Salida del verificador de U3.5 con los controles aprobados y el resultado del aislamiento](docs/repaldo_pruebas_3.5.png)
+
 ## Historial de versiones y avances
 
 Las filas con ID proceden de commits publicados. Desde el cierre técnico del
@@ -998,6 +1023,7 @@ son etiquetas de Git:
 | Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
 | Módulo 3 · Unidad 3.3 | 2026-12-13 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | `87cbb60` |
 | Módulo 3 · Unidad 3.4 | 2026-12-13 | Pruebas parciales, 16 escenarios por la interfaz en Compose, dos ajustes medidos y registro de ejecución. | `e5db97c` |
+| Módulo 3 · Unidad 3.5 | | Matriz de QA, sondas de fundamentación, mitigaciones verificadas y evidencia de ejecución sin Docker. | Pendiente |
 
 ## Alcance de los resultados
 
