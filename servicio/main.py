@@ -1,5 +1,6 @@
 """Cuatro rutas HTTP para consultar el proyecto académico ficticio."""
 
+import os
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path, Query
@@ -34,7 +35,12 @@ ERROR_404_422 = {
     responses={500: {"model": ErrorRespuesta, "description": "Error interno."}},
 )
 def salud():
-    return Salud(estado="operativo", modo=logica.modo_consulta(), datos="ficticios")
+    return Salud(
+        estado="operativo",
+        modo=logica.modo_consulta(),
+        datos="ficticios",
+        clave_gemini="configurada" if os.getenv("GEMINI_API_KEY", "").strip() else "sin_clave",
+    )
 
 
 @app.post(

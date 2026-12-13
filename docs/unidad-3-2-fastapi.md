@@ -35,7 +35,7 @@ La documentación automática está en `/docs`, `/redoc` y `/openapi.json`. El s
 En PowerShell, con el entorno virtual instalado:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -X utf8 verificar_fastapi.py
 .\.venv\Scripts\python.exe -X utf8 verificar_servicio.py
 .\.venv\Scripts\python.exe -X utf8 -m uvicorn servicio.main:app --host 127.0.0.1 --port 8000

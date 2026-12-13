@@ -1,0 +1,31 @@
+name: asistente-academico
+
+services:
+  api:
+    build: .
+    image: asistente-academico/api:0.3.3
+    environment:
+      SERVICIO_MODO: ${SERVICIO_MODO:-local}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_PRECIO_ENTRADA_POR_MILLON: ${GEMINI_PRECIO_ENTRADA_POR_MILLON:-}
+      GEMINI_PRECIO_SALIDA_POR_MILLON: ${GEMINI_PRECIO_SALIDA_POR_MILLON:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - indice_rag:/app/rag/almacen
+
+  interfaz:
+    build: ./interfaz
+    image: asistente-academico/interfaz:0.3.3
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  indice_rag:
+

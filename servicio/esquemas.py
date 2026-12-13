@@ -34,6 +34,7 @@ class Salud(BaseModel):
     estado: str = Field(description="Estado del proceso HTTP.")
     modo: str = Field(description="Modo configurado para POST /consulta.")
     datos: str = Field(description="Naturaleza de las fuentes incluidas.")
+    clave_gemini: str = Field(description="configurada o sin_clave; nunca muestra el valor.")
 
 
 class IndicadorRespuesta(BaseModel):

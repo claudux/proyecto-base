@@ -1,6 +1,7 @@
 # Entorno virtual
 venv/
 .venv/
+.venv-viejo/
 env/
 
 # Variables de entorno (secretos, nunca se sube)

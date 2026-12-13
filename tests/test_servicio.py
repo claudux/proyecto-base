@@ -7,6 +7,14 @@ from casos import CASOS, ejecutar_caso
 from servicio.main import app
 
 
+def test_salud_informa_configuracion_sin_revelar_clave(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba-no-real")
+    respuesta = TestClient(app).get("/salud")
+    assert respuesta.status_code == 200
+    assert respuesta.json()["clave_gemini"] == "configurada"
+    assert "clave-de-prueba-no-real" not in respuesta.text
+
+
 @pytest.fixture(autouse=True)
 def modo_local(monkeypatch):
     monkeypatch.setenv("SERVICIO_MODO", "local")

@@ -147,6 +147,8 @@ su funcionamiento y la calidad de sus respuestas.
 | `servicio/` | API FastAPI de U3.2: esquemas, lógica, rutas y errores uniformes. |
 | `casos.py`, `cliente_externo.py`, `registrar_pruebas.py` y `tests/test_servicio.py` | Tabla compartida de casos y pruebas dentro del proceso y por HTTP real. |
 | `verificar_fastapi.py`, `verificar_servicio.py`, `docs/unidad-3-2-fastapi.md` y `docs/registro_pruebas.md` | Comprobación de dependencias, verificador del servicio, guía y evidencia de U3.2. |
+| `Dockerfile`, `compose.yaml`, `interfaz/` y `docs/unidad-3-3-docker.md` | Imágenes, composición de dos servicios, interfaz y análisis de U3.3. |
+| [`docs/pruebas_docker.png`](docs/pruebas_docker.png) | Captura del arranque de Compose y de una consulta sin evidencia en la interfaz. |
 | [`docs/pruebas_agente.png`](docs/pruebas_agente.png) | Captura del primer ensayo con Gemini; muestra un caso de abstención clasificado incorrectamente que se corrigió después. |
 | `docs/pruebas_tunning.png` | Captura de la validación local del dataset del proyecto personal. |
 | `.env.example` | Plantilla de configuración sin credenciales reales. |
@@ -169,7 +171,7 @@ su checkpointer SQLite para la aprobación de prompts. En PowerShell:
 
    ```powershell
    python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
    .\.venv\Scripts\python.exe -m pip check
    ```
 
@@ -180,7 +182,7 @@ su checkpointer SQLite para la aprobación de prompts. En PowerShell:
    notepad .env
    ```
 
-   Reemplaza `tu_llave_aqui` por tu clave en `GEMINI_API_KEY`. El modelo
+   Completa `GEMINI_API_KEY` con tu clave si usarás Gemini. El modelo
    configurado en la plantilla es `gemini-3.5-flash-lite`. `.env` está excluido
    por `.gitignore` y no debe añadirse al repositorio.
 
@@ -728,7 +730,7 @@ un servicio, consulta variaciones del catálogo ficticio y definiciones del
 corpus, muestra fuentes y se abstiene cuando falta evidencia. La
 [arquitectura propuesta](docs/diagrama_arquitectura_u3_1.png) aprovecha el
 agente y el RAG del Gate 2. La ficha planificó FastAPI y Docker; FastAPI se
-implementó en U3.2 y Docker corresponde a una sesión posterior.
+implementó en U3.2 y el empaquetado de Docker se preparó en U3.3.
 
 El plan usa 20 horas disponibles (2 horas diarias durante 10 días): 10 horas
 para construcción, 6 para pruebas, documentación y defensa, y 4 como margen de
@@ -749,8 +751,9 @@ hitos que suman 16 horas, sin requisitos ni criterios sueltos. El verificador
 completo confirma la coherencia formal y avisa que la
 [autorrevisión inicial](docs/revision_alcance.md) debe repetirse después de al
 menos un día para cumplir la pauta de la actividad. Estas comprobaciones
-validan el diseño documental; la comprobación del servicio se documenta en U3.2
-y los criterios de calidad del modelo y contenedor siguen pendientes.
+validan el diseño documental; la comprobación del servicio se documenta en U3.2.
+La calidad del modelo sigue pendiente; la ejecución del contenedor se verificó
+en U3.3.
 
 ### Unidad 3.2: servicio FastAPI y pruebas HTTP
 
@@ -770,7 +773,7 @@ pasos desde la raíz del repositorio en PowerShell:
 
    ```powershell
    Test-Path .\servicio\main.py
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
    $env:SERVICIO_MODO = "local"
    .\.venv\Scripts\python.exe -X utf8 verificar_fastapi.py
    ```
@@ -821,14 +824,116 @@ pasos desde la raíz del repositorio en PowerShell:
 
 El modo opcional `SERVICIO_MODO=gemini` llama al agente del Gate 2; requiere
 clave e índice, consume cuota y debe evaluarse por separado. La captura y el
-registro anteriores validan el contrato HTTP local. La calidad de respuestas
-del modelo y el arranque en contenedor siguen pendientes.
+registro anteriores validan el contrato HTTP local. La calidad de las respuestas
+del modelo sigue pendiente. El arranque en contenedor se verificó en U3.3.
+
+## Unidad 3.3: Docker y Compose
+
+La [guía de U3.3](docs/unidad-3-3-docker.md) analiza el core, los ejercicios,
+la evidencia y los límites. La API y una interfaz mínima se construyen como
+imágenes separadas. La interfaz llama a la API por `http://api:8000` dentro de
+Compose. Los dos servicios usan datos ficticios en el modo predeterminado.
+
+La siguiente captura muestra la interfaz respondiendo sin evidencia a una
+pregunta fuera del corpus y el arranque de la composición en Docker Desktop.
+Las comprobaciones automáticas de la imagen y la pila se resumen en la guía.
+
+![Interfaz del asistente y arranque de Docker Compose](docs/pruebas_docker.png)
+
+## Requisitos
+
+- Docker con Compose y motor activo. Comprueba `docker --version`, `docker ps`
+  y `docker compose version`.
+- Puertos 8000 y 8080 libres en el equipo. El verificador de imagen usa 8099.
+- Python 3.14 y `requirements-dev.txt` solo para ejecutar los verificadores
+  locales; el arranque con Compose instala sus propias dependencias.
+
+## Configuración
+
+En PowerShell, desde la raíz del repositorio:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+`SERVICIO_MODO=local` reproduce los 16 casos sin red ni clave. Para el modo
+`gemini`, cambia `SERVICIO_MODO=gemini` y asigna `GEMINI_API_KEY` en `.env`,
+obtenida de tu cuenta de Gemini. Es un secreto: no se sube a Git ni se copia a
+la imagen. `GEMINI_MODEL` selecciona el modelo; las variables opcionales
+`GEMINI_PRECIO_ENTRADA_POR_MILLON` y `GEMINI_PRECIO_SALIDA_POR_MILLON` se
+completan juntas cuando se cambia el modelo. Para crear el índice RAG del modo
+Gemini, ejecuta `docker compose run --rm api python -m rag.cli indexar` tras
+configurar la clave. Ese paso consume cuota. El volumen `indice_rag` conserva
+el índice; el modo local no lo necesita.
+
+## Cómo arrancar
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build
+```
+
+La API queda en http://127.0.0.1:8000/docs y la interfaz en
+http://127.0.0.1:8080. Compose espera a que `/salud` de la API esté sano antes
+de iniciar la interfaz.
+
+## Cómo comprobar que funciona
+
+1. `docker compose ps` debe mostrar `api` e `interfaz` en estado `healthy`.
+2. Abre http://127.0.0.1:8080 y pregunta «¿Cómo cambió la tasa de aprobación
+   entre 2024 y 2025?». Debe aparecer una respuesta y la fuente `FICHA-A`.
+3. `http://127.0.0.1:8000/salud` debe informar `modo: local` si no cambiaste
+   la configuración y `clave_gemini: sin_clave` si no agregaste una clave.
+   `http://127.0.0.1:8000/docs` debe listar cuatro rutas.
+4. Con Python y las dependencias de desarrollo instaladas, ejecuta:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 verificar_dockerfile.py
+   .\.venv\Scripts\python.exe -X utf8 verificar_dockerfile.py interfaz/Dockerfile
+   .\.venv\Scripts\python.exe -X utf8 buscar_secretos.py asistente-academico/api:0.3.3
+   .\.venv\Scripts\python.exe -X utf8 verificar_imagen.py asistente-academico/api:0.3.3
+   .\.venv\Scripts\python.exe -X utf8 cliente_externo.py http://127.0.0.1:8000
+   ```
+
+   Los Dockerfiles deben cumplir 7/7 reglas; la imagen, 6/6 comprobaciones;
+   los secretos, 5/5; y la tabla HTTP, 16/16 casos. Ejecuta
+   `.\.venv\Scripts\python.exe -X utf8 verificar_stack.py` con la composición
+   apagada: la construye, comprueba ambos servicios y la apaga al terminar.
+   Tras la revisión por otra persona, ejecuta
+   `.\.venv\Scripts\python.exe -X utf8 verificar_entrega.py`. Debe cumplir
+   7/7 cuando la composición, la imagen y la revisión estén verificadas.
+
+## Cómo detener
+
+```powershell
+docker compose down
+```
+
+El volumen del índice permanece. Para eliminarlo, usa `docker compose down -v`
+solo cuando ya no necesites el índice generado.
+
+## Problemas frecuentes
+
+- Si `docker` no se reconoce, instala Docker Desktop y abre una terminal nueva.
+  Si `docker ps` falla, espera a que el motor esté activo.
+- Si el puerto 8000, 8080 o 8099 está ocupado, cierra el proceso que lo usa o
+  cambia el puerto del host en `compose.yaml` y en los comandos del verificador.
+- Si la interfaz devuelve 502, inspecciona `docker compose logs api` y confirma
+  que `api` está sano. La dirección interna debe ser `http://api:8000`.
+- Si cambias `.env`, recrea los contenedores con `docker compose up -d --force-recreate`.
+  `/salud` confirma el modo; la clave nunca se muestra.
+
+## Verificación cruzada
+
+El [registro de U3.3](docs/verificacion_cruzada.md) contiene los seis criterios
+para que otra persona pruebe el despliegue desde un clon limpio. La revisión
+independiente queda pendiente hasta que exista una ejecución real.
 
 ## Historial de versiones y avances
 
 Las filas con ID proceden de commits publicados. Desde el cierre técnico del
 Gate 1, los avances se presentan por módulo y unidad; los números de unidad no
-son etiquetas de Git:
+son etiquetas de Git. El ID de U3.3 se añadirá después del commit manual:
 
 | Etapa | Fecha | Avance | Commits |
 | --- | --- | --- | --- |
@@ -853,6 +958,7 @@ son etiquetas de Git:
 | Módulo 2 · Gate 2 | 2026-11-29 | Agente académico integrado con RAG documental, actualización del índice, abstención sin evidencia, trazas relacionadas, pruebas y guía de reproducción. | `51c5a23` |
 | Módulo 3 · Unidad 3.1 | 2026-12-01 | Ficha funcional, arquitectura propuesta, casos de aceptación, presupuesto y autorrevisión inicial. | `54c2a21` |
 | Módulo 3 · Unidad 3.2 | 2026-12-04 | API FastAPI de cuatro rutas, contratos y errores tipados, 16 casos internos y HTTP, registro y captura de rutas. | `5f25d05` |
+| Módulo 3 · Unidad 3.3 | 2026-12-04 | Dos imágenes Docker y composición API + interfaz, controles de secretos, 16 casos HTTP en contenedor y captura de ejecución. Revisión cruzada pendiente. | Pendiente |
 
 ## Alcance de los resultados
 
